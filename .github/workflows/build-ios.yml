@@ -45,13 +45,19 @@ jobs:
                      -derivedDataPath build \
                      CODE_SIGNING_ALLOWED=NO
 
-      - name: 8. Compresser le binaire généré
+      - name: 8. Compresser l'application générée (.app)
         run: |
-          cd ios/build/Build/Products/Release-iphonesimulator
-          zip -r ../../../../mon-app-test.app.zip *.app
+          # 1. Créer le dossier Payload
+          mkdir -p Payload
+          # 2. Trouver le fichier .app généré et le copier dans Payload
+          APP_PATH=$(find ios/build -name "*.app" -type d | head -n 1)
+          echo "Trouvé le bundle app ici : $APP_PATH"
+          cp -R "$APP_PATH" Payload/
+          # 3. Zipper le dossier Payload sous forme de fichier .ipa
+          zip -r mon-app-test.ipa Payload
 
-      - name: 9. Mettre à disposition l'archive
+      - name: 9. Mettre à disposition le fichier .ipa
         uses: actions/upload-artifact@v4
         with:
-          name: ios-app-build
-          path: mon-app-test.app.zip
+          name: ios-app-ipa
+          path: mon-app-test.ipa
