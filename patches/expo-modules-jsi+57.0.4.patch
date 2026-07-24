@@ -1,5 +1,5 @@
 diff --git a/node_modules/expo-modules-jsi/apple/Sources/ExpoModulesJSI/Coding/JavaScriptCodable+Date.swift b/node_modules/expo-modules-jsi/apple/Sources/ExpoModulesJSI/Coding/JavaScriptCodable+Date.swift
-index eb1cc94..430d3c1 100644
+index eb1cc94..4a3210b 100644
 --- a/node_modules/expo-modules-jsi/apple/Sources/ExpoModulesJSI/Coding/JavaScriptCodable+Date.swift
 +++ b/node_modules/expo-modules-jsi/apple/Sources/ExpoModulesJSI/Coding/JavaScriptCodable+Date.swift
 @@ -50,7 +50,10 @@ let maxJavaScriptDateMilliseconds: Double = 8_640_000_000_000_000
@@ -8,7 +8,7 @@ index eb1cc94..430d3c1 100644
  func dateFromMilliseconds(_ milliseconds: Double) throws -> Date {
 -  guard milliseconds.isFinite, abs(milliseconds) <= maxJavaScriptDateMilliseconds else {
 +
-+  let absMilliseconds = abs(milliseconds)
++  let absMilliseconds = Swift.abs(milliseconds)
 +  // APRÈS (Ajout d'un transtypage explicite en Double pour lever l'ambiguïté Swift 6)
 +  guard milliseconds.isFinite, absMilliseconds <= maxJavaScriptDateMilliseconds else {
      throw InvalidDateException()
