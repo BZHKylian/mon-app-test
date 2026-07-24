@@ -34,10 +34,19 @@ jobs:
 
       - name: 7. Compiler l'application iOS
         run: |
-          xcodebuild -workspace ios/monapptest.xcworkspace \
-                     -scheme monapptest \
+          cd ios
+          # Détection automatique du nom du workspace
+          WORKSPACE_FILE=$(ls -d *.xcworkspace | head -n 1)
+          # Extrait le nom du scheme (ex: mon-app-test ou monapptest)
+          SCHEME_NAME=$(basename "$WORKSPACE_FILE" .xcworkspace)
+
+          echo "Utilisation du workspace: $WORKSPACE_FILE"
+          echo "Utilisation du scheme: $SCHEME_NAME"
+
+          xcodebuild -workspace "$WORKSPACE_FILE" \
+                     -scheme "$SCHEME_NAME" \
                      -configuration Release \
-                     -sdk iphonesimulator \
+                     -destination 'generic/platform=iOS Simulator' \
                      -derivedDataPath build \
                      CODE_SIGNING_ALLOWED=NO
 
