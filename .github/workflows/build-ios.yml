@@ -10,10 +10,10 @@ jobs:
       - name: 1. Récupérer le code source
         uses: actions/checkout@v4
 
-      - name: 2. Sélectionner Xcode 16.1
+      - name: 2. Sélectionner Xcode 16.2
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: '16.1'
+          xcode-version: '16.2' # Xcode 16.2 apporte le support de Swift 6.2+
 
       - name: 3. Configurer Node.js
         uses: actions/setup-node@v4
@@ -34,19 +34,10 @@ jobs:
 
       - name: 7. Compiler l'application iOS
         run: |
-          cd ios
-          # Détection automatique du nom du workspace
-          WORKSPACE_FILE=$(ls -d *.xcworkspace | head -n 1)
-          # Extrait le nom du scheme (ex: mon-app-test ou monapptest)
-          SCHEME_NAME=$(basename "$WORKSPACE_FILE" .xcworkspace)
-
-          echo "Utilisation du workspace: $WORKSPACE_FILE"
-          echo "Utilisation du scheme: $SCHEME_NAME"
-
-          xcodebuild -workspace "$WORKSPACE_FILE" \
-                     -scheme "$SCHEME_NAME" \
+          xcodebuild -workspace ios/monapptest.xcworkspace \
+                     -scheme monapptest \
                      -configuration Release \
-                     -destination 'generic/platform=iOS Simulator' \
+                     -sdk iphonesimulator \
                      -derivedDataPath build \
                      CODE_SIGNING_ALLOWED=NO
 
