@@ -1,0 +1,48 @@
+name: Build iOS App
+
+on:
+  workflow_dispatch: # Permet de lancer le build manuellement depuis GitHub
+
+jobs:
+  build-ios:
+    runs-on: macos-14 # Exécute le build sur un serveur Mac virtuel gratuit
+    steps:
+      - name: 1. Récupérer le code source
+        uses: actions/checkout@v4
+
+      - name: 2. Configurer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: 3. Installer les dépendances du projet
+        run: npm ci
+
+      - name: 4. Générer le dossier natif iOS (Expo Prebuild)
+        run: npx expo prebuild --platform ios
+
+      - name: 5. Installer CocoaPods
+        run: |
+          cd ios
+          pod install
+
+      - name: 6. Compiler l'application iOS (Build Simulateur / Unsigned)
+        run: |
+          xcodebuild -workspace ios/monapptest.xcworkspace \
+                     -scheme monapptest \
+                     -configuration Release \
+                     -sdk iphonesimulator \
+                     -derivedDataPath build \
+                     CODE_SIGNING_ALLOWED=NO
+
+      - name: 7. Compresser l'application générée
+        run: |
+          cd ios/build/Build/Products/Release-iphonesimulator
+          zip -r ../../../../mon-app-test.app.zip monapptest.app
+
+      - name: 8. Mettre à disposition le fichier en téléchargement
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-app-build
+          path: mon-app-test.app.zip
